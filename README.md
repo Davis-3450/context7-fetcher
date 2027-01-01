@@ -1,89 +1,36 @@
-# uv-cli-template
+# context7-fetcher
 
-A modern template for creating installable CLI tools with Python using UV package manager.
+CLI tool to search [context7.com](https://context7.com) and download `llms.txt` docs.
 
-This provides with some basic structure, tools and conventions to get you started.
+## Install
 
-It also works as a cheat-sheet!
-
-## Features
-
-- 🚀 Modern Python packaging with UV
-- 🎯 Multiple CLI framework examples (Typer, Click, Fire, etc.)
-- [] 🔍 Code quality with ruff and pre-commit
-- 📦 Ready-to-install package structure
-- 🔧 Development tools configured
-
-## Quick Start
-
-we will often refer to the app as `uv-cli-template` change it to your own name.
-
-click `use this template` to create a new repo.
-
-1. **Customize your project**:
-   - Change `name` in `pyproject.toml` to your CLI tool name
-   - Update the package name in `src/` directory (optional)
-2. **Install dependencies**:
-   ```bash
-   uv sync
-   ```
-
-3. **Develop!**
-
-4. **Install your CLI tool locally**:
-   ```bash
-   uv tool install .
-   uv uninstall your-cli-name # remove the tool
-   ```
-
-## Development
+Requires Python >=3.13. `pyproject.toml` still has `uv-cli-template` metadata and only lists `typer`, so install the runtime deps directly for now:
 
 ```bash
-# Install with development dependencies
-uv sync --group dev
-
+uv venv
+uv pip install typer rich requests pydantic
 ```
 
-## CLI Framework Examples
+## Usage
 
-The template includes examples for popular CLI frameworks in `src/package/main.py`:
-
-- **Typer** (recommended) - Modern, intuitive CLI framework
-- **Click** - Composable command line toolkit
-- **Argparse** - Built-in argument parser
-- **Fire** - Generate CLIs automatically
-- **Rich** - Rich text and beautiful formatting
-- **Docopt** - Command-line interface from docstrings
-
-Choose one and uncomment the relevant code block, links to the docs are provided.
-
-## Configuration
-
-Update `pyproject.toml`:
-
-```toml
-[project]
-name = "your-cli-name"  # Change this to your name
-# ... other settings
-
-[project.scripts]
-your-cli-name = "package.main:app"  # Change entry point
+```bash
+PYTHONPATH=src python -m context7_fetch search nextjs
 ```
-## To-Dos
 
-- [] Build system
-- [] Tests
-- [] Dev tools
-- [] Pre-commit hooks
-- [] PyPI publishing
-- [] Linting and formatting
+Prints a table sorted by stars, then prompts for a row index to save `<title>.txt` (up to `100_000` tokens) or `exit`.
 
-## Resources
+`trending` is currently a stub.
 
-- [UV Documentation](https://docs.astral.sh/uv/)
-- [UV Tools Guide](https://docs.astral.sh/uv/concepts/tools/)
-- [Python Packaging Guide](https://packaging.python.org/)
+### Python client
 
-## Contributing
+```python
+from context7_fetch.context7.client import Client
 
-Contributions are welcome! Please feel free to submit a pull request :3
+client = Client()
+results = client.search("fastapi")
+docs = client.fetch_docs("https://context7.com/websites/nextjs")
+```
+
+## License
+
+MIT ([LICENSE](LICENSE))
