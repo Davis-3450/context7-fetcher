@@ -1,89 +1,105 @@
-# uv-cli-template
+# context7-fetcher
 
-A modern template for creating installable CLI tools with Python using UV package manager.
-
-This provides with some basic structure, tools and conventions to get you started.
-
-It also works as a cheat-sheet!
+A Python CLI tool and client wrapper for searching projects on [context7.com](https://context7.com) and downloading their `llms.txt` documentation locally.
 
 ## Features
 
-- 🚀 Modern Python packaging with UV
-- 🎯 Multiple CLI framework examples (Typer, Click, Fire, etc.)
-- [] 🔍 Code quality with ruff and pre-commit
-- 📦 Ready-to-install package structure
-- 🔧 Development tools configured
+- **Search projects** via the public Context7 API (`/api/search`, no authentication required).
+- **Rich results table** sorted by star count, showing trust score, title, source type (`repo` / `website`), stars, token count, snippet count, source URL, and `llms.txt` URL.
+- **Interactive doc download** that fetches `https://context7.com<project>/llms.txt?tokens=100000` and saves it as `<title>.txt`.
+- **Typed API models** built with Pydantic v2 (`SourceType`, `RunState`, `Settings`, `Version`, `ProjectRecord`, `SearchResults`).
 
-## Quick Start
+## Project Structure
 
-we will often refer to the app as `uv-cli-template` change it to your own name.
+```text
+src/
+└── context7_fetch/
+    ├── __init__.py
+    ├── __main__.py          # Allows `python -m context7_fetch`
+    ├── main.py              # Typer CLI (`search`, `trending`)
+    └── context7/
+        ├── __init__.py
+        ├── client.py        # Context7 HTTP client (`search`, `fetch_docs`)
+        └── models.py        # Pydantic response models
+```
 
-click `use this template` to create a new repo.
+## Requirements
 
-1. **Customize your project**:
-   - Change `name` in `pyproject.toml` to your CLI tool name
-   - Update the package name in `src/` directory (optional)
-2. **Install dependencies**:
-   ```bash
-   uv sync
-   ```
+- Python `>=3.13` (per [pyproject.toml](pyproject.toml))
+- Runtime packages imported by the code: `typer`, `rich`, `requests`, `pydantic`
 
-3. **Develop!**
+> **Note:** `pyproject.toml` still carries template metadata (`name = "uv-cli-template"`, script entry point `package.main:app`) and only declares `typer>=0.16.1`. Until it is updated, install the remaining dependencies manually when running the CLI.
 
-4. **Install your CLI tool locally**:
-   ```bash
-   uv tool install .
-   uv uninstall your-cli-name # remove the tool
-   ```
+## Setup
 
-## Development
+Using `uv`:
 
 ```bash
-# Install with development dependencies
+uv venv
+uv pip install typer rich requests pydantic
+```
+
+Or to install the configured dev tools as well (`pytest`, `ruff`, `pyrefly`, `pre-commit`):
+
+```bash
 uv sync --group dev
-
+uv pip install rich requests pydantic
 ```
 
-## CLI Framework Examples
+## Usage
 
-The template includes examples for popular CLI frameworks in `src/package/main.py`:
+Run the CLI as a module (with `src` on `PYTHONPATH`):
 
-- **Typer** (recommended) - Modern, intuitive CLI framework
-- **Click** - Composable command line toolkit
-- **Argparse** - Built-in argument parser
-- **Fire** - Generate CLIs automatically
-- **Rich** - Rich text and beautiful formatting
-- **Docopt** - Command-line interface from docstrings
-
-Choose one and uncomment the relevant code block, links to the docs are provided.
-
-## Configuration
-
-Update `pyproject.toml`:
-
-```toml
-[project]
-name = "your-cli-name"  # Change this to your name
-# ... other settings
-
-[project.scripts]
-your-cli-name = "package.main:app"  # Change entry point
+```bash
+PYTHONPATH=src python -m context7_fetch --help
 ```
-## To-Dos
 
-- [] Build system
-- [] Tests
-- [] Dev tools
-- [] Pre-commit hooks
-- [] PyPI publishing
-- [] Linting and formatting
+### Search and Download Docs
 
-## Resources
+```bash
+PYTHONPATH=src python -m context7_fetch search nextjs
+```
 
-- [UV Documentation](https://docs.astral.sh/uv/)
-- [UV Tools Guide](https://docs.astral.sh/uv/concepts/tools/)
-- [Python Packaging Guide](https://packaging.python.org/)
+This displays matching projects in a table sorted by stars (highest first), then prompts:
 
-## Contributing
+```text
+Do you want to download the docs? (number/exit)
+```
 
-Contributions are welcome! Please feel free to submit a pull request :3
+- Enter a row index (`#`) to fetch its `llms.txt` (up to `100_000` tokens by default) and save it to `<title>.txt` in the current directory.
+- Enter `exit` to quit without downloading.
+
+### Trending (Not Yet Implemented)
+
+```bash
+PYTHONPATH=src python -m context7_fetch trending
+```
+
+Currently a placeholder command (`TODO: fetch trending projects`).
+
+### Python Client
+
+You can also use `Client` directly:
+
+```python
+from context7_fetch.context7.client import Client
+
+client = Client()
+results = client.search("fastapi")
+
+for record in results.results:
+    print(record.settings.title, record.settings.project)
+
+docs = client.fetch_docs("https://context7.com/websites/nextjs", limit=100_000)
+```
+
+## Known TODOs
+
+- Implement the `trending` command (`src/context7_fetch/main.py`).
+- Add batch doc downloads (`src/context7_fetch/main.py`).
+- Update `pyproject.toml` package name, script entry point (`context7_fetch.main:app`), and missing runtime dependencies (`rich`, `requests`, `pydantic`).
+- Replace placeholder tests and documentation (`tests/`, `docs/index.md`).
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
